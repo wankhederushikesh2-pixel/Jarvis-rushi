@@ -22,3 +22,35 @@ public class MainActivity extends Activity {
     }
 
     void listen() {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN");
+        try {
+            startActivityForResult(i, 1);
+        } catch (Exception e) {
+            Toast.makeText(this, "Voice input nahi mila", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == 1 && res == RESULT_OK && data != null) {
+            ArrayList<String> r = data.getStringArrayListExtra(
+                    RecognizerIntent.EXTRA_RESULTS);
+            if (r != null && !r.isEmpty()) play(r.get(0));
+        }
+    }
+
+    void play(String song) {
+        Intent i = new Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH);
+        i.setPackage("com.google.android.apps.youtube.music");
+        i.putExtra(SearchManager.QUERY, song);
+        try {
+            startActivity(i);
+        } catch (Exception e) {
+            Toast.makeText(this, "YouTube Music install/enable karo", Toast.LENGTH_LONG).show();
+        }
+    }
+}
